@@ -1,0 +1,24 @@
+name: Publish voted what-ifs
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python publish.py
+      - name: Save changes
+        run: |
+          git config user.name "what-if-bot"
+          git config user.email "actions@github.com"
+          git add community.json
+          git diff --cached --quiet || (git commit -m "Publish what-ifs" && git push)
+      - run: python close.py
